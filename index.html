@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр «Трудный покупатель»</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --text: #1F2A44;
+    --accent: #0F766E;
+    --accent-soft: #E0F2F1;
+    --buyer: #ECEEF2;
+    --muted: #5B6478;
+    --line: #E6E1D8;
+    --radius: 14px;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; }
+  h1 { font-size: 32px; letter-spacing: -.01em; }
+  h2 { font-size: 26px; }
+  h3 { font-size: 19px; }
+  p { margin: 0 0 1em; }
+
+  @media (min-width: 768px) {
+    h1 { font-size: 52px; }
+    h2 { font-size: 34px; }
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+  .container--wide { max-width: 1040px; }
+
+  .section { padding: 56px 0; }
+  @media (min-width: 768px) { .section { padding: 88px 0; } }
+
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .lead { font-size: 19px; color: var(--muted); max-width: 36em; }
+  @media (min-width: 768px) { .lead { font-size: 21px; } }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s;
+  }
+  .btn:hover { background: #0B5D57; }
+  .btn:focus-visible, .link-more:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+  .link-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--accent);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 768px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  .hero { padding: 48px 0 40px; border-bottom: 1px solid var(--line); }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .lead { margin-bottom: 28px; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .hero__grid { display: grid; gap: 28px; }
+  .hero__art { max-width: 260px; }
+  .art svg { display: block; width: 100%; height: auto; }
+  @media (min-width: 900px) {
+    .hero__grid { grid-template-columns: 1.3fr 1fr; align-items: center; gap: 48px; }
+    .hero__art { max-width: none; }
+  }
+  @media (min-width: 768px) { .hero { padding: 120px 0 96px; } }
+
+  #how { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .steps { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 14px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step__num {
+    flex: none; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+  }
+
+  .chat__title { margin-bottom: 16px; }
+  .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .bubble { max-width: 85%; margin: 0; padding: 10px 14px 12px; border-radius: 16px; font-size: 17px; }
+  .bubble__who { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .bubble--buyer { align-self: flex-start; background: var(--buyer); border-bottom-left-radius: 4px; }
+  .bubble--manager { align-self: flex-end; background: var(--accent-soft); border-bottom-right-radius: 4px; }
+  .bubble--manager .bubble__who { color: var(--accent); }
+
+  .js .chat .bubble { opacity: 0; transform: translateY(8px); transition: opacity .4s ease, transform .4s ease; }
+  .js .chat .bubble.is-visible { opacity: 1; transform: none; }
+
+  .review { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; background: var(--bg); }
+  .review__title { font-weight: 700; margin-bottom: 8px; }
+  .review ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .review .ok { color: var(--text); }
+  .review .miss { color: #9F1D1D; }
+  .note { color: var(--muted); font-size: 16px; margin: 0; }
+
+  #pilot { padding-top: 0; }
+  .pilot { background: var(--accent-soft); border: 1px solid #B9DEDA; border-radius: 20px; padding: 28px 22px; }
+  @media (min-width: 768px) { .pilot { padding: 44px 48px; } }
+  .pilot__list { margin: 0 0 20px; display: grid; gap: 16px; }
+  .pilot__list dt { font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+  .pilot__list dd { margin: 0; }
+
+
+  .nowrap { white-space: nowrap; }
+
+  .problem__art { max-width: 140px; margin-bottom: 20px; }
+  @media (min-width: 900px) {
+    .problem__intro { display: grid; grid-template-columns: 1fr 180px; gap: 40px; align-items: center; }
+    .problem__art { order: 2; max-width: none; margin: 0; }
+  }
+
+  .phone { margin-bottom: 20px; }
+  .phone .chat { margin-bottom: 0; }
+  @media (min-width: 768px) {
+    .phone {
+      position: relative;
+      width: 360px;
+      margin: 0 auto 28px;
+      padding: 44px 16px 28px;
+      background: var(--bg);
+      border: 11px solid var(--text);
+      border-radius: 40px;
+      box-shadow: 0 12px 32px rgba(31, 42, 68, .12);
+    }
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 86px;
+      height: 20px;
+      margin-left: -43px;
+      border-radius: 999px;
+      background: var(--text);
+    }
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 22px 8px;
+    box-shadow: 0 1px 2px rgba(31, 42, 68, .04);
+  }
+</style>
+</head>
+<body>
+
+<header id="hero" class="hero">
+  <div class="container container--wide hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">Тренажёр «Трудный покупатель»</p>
+      <h1>Тайный покупатель приходит 2&nbsp;раза в&nbsp;месяц.<br>Тренажёр —&nbsp;каждый день.</h1>
+      <p class="lead">Менеджер сможет прямо в телефоне отрабатывать чек-лист и возражения с AI-покупателем и сразу получать разбор: что сделал по стандарту, а что упустил.</p>
+      <div class="hero__actions">
+        <a class="btn" href="#pilot">Обсудить пилот</a>
+        <a class="link-more" href="#how">Как это работает ↓</a>
+      </div>
+    </div>
+    <div class="hero__art art">
+      <svg class="art-hero" viewBox="0 0 320 172" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="6" width="134" height="160" rx="18" fill="#FFFFFF" stroke="#E6E1D8" stroke-width="2"/>
+        <path d="M46 118 Q46 86 73 86 Q100 86 100 118 Z" fill="#ECEEF2" stroke="#1F2A44" stroke-width="2.5"/>
+        <circle cx="73" cy="62" r="16" fill="#ECEEF2" stroke="#1F2A44" stroke-width="2.5"/>
+        <path d="M60 50 V36 Q73 30 86 36 V50 Z" fill="#1F2A44" stroke="#1F2A44" stroke-width="2.5"/>
+        <path d="M48 50 H98" stroke="#1F2A44" stroke-width="3.5"/>
+        <circle cx="67" cy="64" r="4.5" stroke="#1F2A44" stroke-width="2"/>
+        <circle cx="80" cy="64" r="4.5" stroke="#1F2A44" stroke-width="2"/>
+        <path d="M71.5 64 H75.5" stroke="#1F2A44" stroke-width="2"/>
+        <rect x="86" y="94" width="24" height="30" rx="3" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+        <path d="M91 103 H105 M91 110 H105 M91 117 H100" stroke="#0F766E" stroke-width="2"/>
+        <text x="73" y="150" text-anchor="middle" font-size="15" fill="#5B6478">2 раза в месяц</text>
+        <text x="160" y="92" text-anchor="middle" font-size="15" font-weight="600" fill="#5B6478">vs</text>
+        <rect x="180" y="6" width="134" height="160" rx="18" fill="#E0F2F1" stroke="#B9DEDA" stroke-width="2"/>
+        <rect x="223" y="24" width="48" height="96" rx="10" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <path d="M241 32 H253" stroke="#1F2A44" stroke-width="2.5"/>
+        <circle cx="247" cy="72" r="15" fill="#0F766E"/>
+        <path d="M240 72 L245 77 L254 66" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="247" y="150" text-anchor="middle" font-size="15" font-weight="600" fill="#0F766E">каждый день</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem" class="section">
+    <div class="container problem__intro">
+      <div class="problem__art art">
+        <svg class="art-checklist" viewBox="0 0 200 236" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="20" y="22" width="160" height="206" rx="14" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+          <rect x="70" y="10" width="60" height="24" rx="6" fill="#E0F2F1" stroke="#1F2A44" stroke-width="2.5"/>
+          <rect x="40" y="66" width="24" height="24" rx="5" stroke="#0F766E" stroke-width="2.5"/>
+          <path d="M45 78 L50 83 L59 72" stroke="#0F766E" stroke-width="3"/>
+          <rect x="76" y="74" width="84" height="8" rx="4" fill="#ECEEF2"/>
+          <rect x="40" y="116" width="24" height="24" rx="5" stroke="#9F1D1D" stroke-width="2.5"/>
+          <path d="M46 122 L58 134 M58 122 L46 134" stroke="#9F1D1D" stroke-width="3"/>
+          <rect x="76" y="124" width="68" height="8" rx="4" fill="#ECEEF2"/>
+          <rect x="40" y="166" width="24" height="24" rx="5" stroke="#9F1D1D" stroke-width="2.5"/>
+          <path d="M46 172 L58 184 M58 172 L46 184" stroke="#9F1D1D" stroke-width="3"/>
+          <rect x="76" y="174" width="76" height="8" rx="4" fill="#ECEEF2"/>
+        </svg>
+      </div>
+      <div class="problem__text">
+      <h2>Стандарт есть. Тренироваться негде.</h2>
+      <p>В каждом салоне есть чек-лист консультации: какие вопросы задать, какие модели предложить, какие сопутствующие товары добавить. Проверяет его тайный покупатель два раза в месяц, и по его анкете менеджер получает премию или теряет её. Ролевые тренировки проходят редко: на каждую нужно время руководителя.</p>
+      <p>Чаще всего баллы теряются в трёх местах:</p>
+      </div>
+    </div>
+    <div class="container container--wide">
+      <div class="cards">
+        <article class="card">
+          <h3>Выявление потребностей</h3>
+          <p>Менеджер не задал нужных вопросов, поэтому не понял, что важно покупателю, и предлагает наугад.</p>
+        </article>
+        <article class="card">
+          <h3>Допродажа</h3>
+          <p>Сопутствующие товары не предложены или предложены не в тот момент, когда покупателю это интересно.</p>
+        </article>
+        <article class="card">
+          <h3>Подведение к покупке</h3>
+          <p>Разговор хороший, но менеджер не помог принять решение, и покупатель уходит «подумать».</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <div class="container">
+      <h2>Как это будет работать</h2>
+      <ol class="steps">
+        <li class="step"><span class="step__num">1</span><span>Менеджер выберет ситуацию и поговорит с AI-покупателем голосом или текстом.</span></li>
+        <li class="step"><span class="step__num">2</span><span>Покупатель будет сомневаться и возражать, как в жизни.</span></li>
+        <li class="step"><span class="step__num">3</span><span>После разговора менеджер сразу увидит разбор по пунктам чек-листа.</span></li>
+      </ol>
+
+      <h3 class="chat__title">Пример: «Подушка не нужна»</h3>
+      <div class="phone">
+        <div class="chat">
+          <p class="bubble bubble--buyer"><span class="bubble__who">Покупатель</span>Матрас беру, а подушку не надо, дома есть.</p>
+          <p class="bubble bubble--manager"><span class="bubble__who">Менеджер</span>Хорошо, что есть. Подскажите, сколько ей лет и как вы обычно спите?</p>
+          <p class="bubble bubble--buyer"><span class="bubble__who">Покупатель</span>Лет пять. Сплю на боку, иногда затекает шея.</p>
+          <p class="bubble bubble--manager"><span class="bubble__who">Менеджер</span>Новый матрас мягче прежнего, плечо уйдёт глубже, и старая подушка может оказаться низкой. Прилягте с подушкой нужной высоты и сравните, это минута.</p>
+          <p class="bubble bubble--buyer"><span class="bubble__who">Покупатель</span>Давайте попробую.</p>
+        </div>
+      </div>
+      <div class="review">
+        <p class="review__title">Разбор</p>
+        <ul>
+          <li class="ok">✓ Выяснил, как человек спит и что его беспокоит</li>
+          <li class="ok">✓ Связал подушку с выбранным матрасом</li>
+          <li class="miss">✗ Не подвёл итог: какой комплект в итоге выбран</li>
+        </ul>
+      </div>
+      <p class="note">Тренажёр будет опираться на чек-лист и книгу продаж компании: частые возражения, правильные ответы, какие товары уместны к матрасу, а какие к дивану.</p>
+    </div>
+  </section>
+
+  <section id="roles" class="section">
+    <div class="container container--wide">
+      <h2>Что получит каждый</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Менеджер</h3>
+          <p>Сможет тренироваться без риска для премии, в удобное время и на тех возражениях, которые слышит в салоне.</p>
+        </article>
+        <article class="card">
+          <h3>Директор магазина</h3>
+          <p>Будет видеть, кто и по каким пунктам чек-листа проседает, ещё до прихода тайного покупателя.</p>
+        </article>
+        <article class="card">
+          <h3>Бизнес-тренер</h3>
+          <p>Не понадобится в каждой ролевой игре. Будет видеть общие слабые места и строить на них обучение.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pilot" class="section">
+    <div class="container">
+      <div class="pilot">
+        <h2>Предлагаю пилот: <span class="nowrap">3–5 менеджеров</span>, 1 месяц</h2>
+        <dl class="pilot__list">
+          <div>
+            <dt>На чём</dt>
+            <dd>Прототип я соберу сама на готовом AI-ассистенте с голосовым режимом в телефоне. Разработка не нужна, расходы — только подписка.</dd>
+          </div>
+          <div>
+            <dt>Что измеряем</dt>
+            <dd>Баллы по чек-листу в тренажёре от тренировки к тренировке, баллы тайного покупателя у участников против прошлого периода, время выхода новичков на план.</dd>
+          </div>
+          <div>
+            <dt>Что нужно от компании</dt>
+            <dd>Согласие, участники, чек-лист и книга продаж как основа для сценариев.</dd>
+          </div>
+        </dl>
+        <p>Решение о полноценном приложении — после пилота, по его цифрам.</p>
+        <a class="btn" href="#pilot">Обсудить пилот</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var chat = document.querySelector('.chat');
+    if (!chat) return;
+    var root = document.documentElement;
+    try {
+      var bubbles = Array.prototype.slice.call(chat.querySelectorAll('.bubble'));
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        io.unobserve(chat);
+        bubbles.forEach(function (b, i) {
+          setTimeout(function () { b.classList.add('is-visible'); }, i * 500);
+        });
+      }, { threshold: 0.3 });
+      io.observe(chat);
+      root.classList.add('js');
+    } catch (e) {
+      root.classList.remove('js');
+    }
+  })();
+</script>
+</body>
+</html>
