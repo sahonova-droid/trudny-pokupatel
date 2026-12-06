@@ -19,7 +19,7 @@ check "кнопка 44px"               'grep -q "min-height: *44px" $F'
 for id in hero problem how roles pilot; do
   check "блок #$id"               "grep -q 'id=\"$id\"' \$F"
 done
-check "нет внешних загрузок"      '! grep -Eo "(src|href)=\"https?://[^\"]+" $F | grep -v "https://t.me/"'
+check "нет внешних загрузок"      '! grep -Eo "(src|href)=\"https?://[^\"]+" $F | grep -v "https://t.me/" | grep -v "^href=\"https://sahonova-droid.github.io/trudny-pokupatel-mvp/$"'
 check "нет @import и url(http)"   '! grep -Eq "@import|url\(.?https?:" $F'
 check "нет внешних шрифтов"       '! grep -qi "fonts.googleapis" $F'
 
@@ -89,5 +89,11 @@ check "в svg нет внешних картинок" '! grep -Eq "<image|xlink:
 check "диалог в рамке телефона"   'perl -0777 -ne "exit(/<div class=\"phone\">\\s*<div class=\"chat\">/ ? 0 : 1)" $F'
 
 check "подписи в конце страницы нет" '! grep -q "руководитель продаж" $F && ! grep -q "<footer" $F'
+
+# --- MVP: вход в демо ---
+DEMO="https://sahonova-droid.github.io/trudny-pokupatel-mvp/"
+check "«Попробуйте сами» ведёт на демо" 'grep -q "class=\"btn\" href=\"$DEMO\">Попробуйте сами<" $F'
+check "кнопка демо в #how, под разбором" 'sed -n "/id=\"how\"/,/<\/section>/p" $F | sed -n "/class=\"review\"/,\$p" | grep -q "Попробуйте сами"'
+check "в первом экране кнопки демо нет" '! sed -n "/id=\"hero\"/,/<\/header>/p" $F | grep -q "Попробуйте сами"'
 
 exit $fail
