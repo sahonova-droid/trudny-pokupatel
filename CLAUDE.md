@@ -31,7 +31,7 @@ MVP — **отдельная страница**, не блок лендинга 
 | Код и спека MVP | репо [trudny-pokupatel-mvp](https://github.com/sahonova-droid/trudny-pokupatel-mvp), локально `../MVP/` |
 | Спека | `../MVP/spec.md` |
 | Адрес демо | https://sahonova-droid.github.io/trudny-pokupatel-mvp/ |
-| Задача на сборку | issue #11 в этом репо |
+| Задача на сборку | [issue #1 в trudny-pokupatel-mvp](https://github.com/sahonova-droid/trudny-pokupatel-mvp/issues/1) |
 
 В этом репо от MVP только кнопка «Попробуйте сами» под статичным примером про подушку
 (ведёт на демо) и её проверка в `tests/check.sh`. Кнопка «Обсудить пилот» в демо ведёт
